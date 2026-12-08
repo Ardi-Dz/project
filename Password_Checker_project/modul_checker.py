@@ -1,39 +1,60 @@
-def analisa_kekuatan(password: str):
-    panjang = len(password)
-    
-
-    ada_besar = any(c.isupper() for c in password)
-    ada_kecil = any(c.islower() for c in password)
-    ada_angka = any(c.isdigit() for c in password)
-    simbol_list = "!@#$%^&*()_+-=[]{}|;:,.<>?"
-    ada_simbol = any(c in simbol_list for c in password)
-
+def cek_kekuatan_password(kata_sandi):
     skor = 0
-    if panjang >= 8: skor += 1
-    if panjang >= 12: skor += 1
-    if ada_besar and ada_kecil: skor += 1
-    if ada_angka: skor += 1
-    if ada_simbol: skor += 1
+    ada_panjang = len(kata_sandi) >= 12
+    ada_besar = False
+    ada_kecil = False
+    ada_angka = False
+    ada_simbol = False
+
+    simbol_khusus = "!@#$%^&*()-_=+[]{}|;:'\",.<>?/`~"
+
+    for karakter in kata_sandi:
+        if karakter.isupper():
+            ada_besar = True
+        elif karakter.islower():
+            ada_kecil = True
+        elif karakter.isdigit():
+            ada_angka = True
+        elif karakter in simbol_khusus:
+            ada_simbol = True
+
+    if ada_panjang:
+        skor += 1
+    if ada_besar:
+        skor += 1
+    if ada_kecil:
+        skor += 1
+    if ada_angka:
+        skor += 1
+    if ada_simbol:
+        skor += 1
 
     if skor <= 2:
-        tingkat = "LEMAH 🔴"
-        saran = "Tambahkan kombinasi huruf besar, angka, dan simbol."
-    elif skor in [3, 4]:
-        tingkat = "SEDANG 🟡"
-        saran = "Perpanjang karakter atau tambahkan simbol unik."
+        tingkat = "LEMAH"
+    elif skor <= 4:
+        tingkat = "SEDANG"
     else:
-        tingkat = "SANGAT KUAT 🟢"
-        saran = "Password sudah sangat aman!"
+        tingkat = "KUAT"
+
+    saran = []
+    if not ada_panjang:
+        saran.append("Perpanjang kata sandi minimal 12 karakter.")
+    if not ada_besar:
+        saran.append("Tambahkan huruf besar (A-Z).")
+    if not ada_kecil:
+        saran.append("Tambahkan huruf kecil (a-z).")
+    if not ada_angka:
+        saran.append("Tambahkan angka (0-9).")
+    if not ada_simbol:
+        saran.append("Tambahkan simbol unik (!@#$%, dll.).")
 
     return {
-        "panjang": panjang,
         "skor": skor,
         "tingkat": tingkat,
-        "saran": saran,
-        "detail": {
-            "huruf_besar": ada_besar,
-            "huruf_kecil": ada_kecil,
-            "angka": ada_angka,
-            "simbol": ada_simbol
-        }
+        "ada_panjang": ada_panjang,
+        "ada_besar": ada_besar,
+        "ada_kecil": ada_kecil,
+        "ada_angka": ada_angka,
+        "ada_simbol": ada_simbol,
+        "saran": saran
     }

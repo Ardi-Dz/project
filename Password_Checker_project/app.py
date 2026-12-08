@@ -1,57 +1,69 @@
 import streamlit as st
-from modul_hash import hitung_hash_modulo, hitung_hash_sha256
-from modul_checker import analisa_kekuatan
+from modul_checker import cek_kekuatan_password
+from modul_hash import hitung_hash_modulo, hitung_hash_sha256, verifikasi_login
 
-st.set_page_config(page_title="Checker Password & Hash Modulo", page_icon="🔐")
+st.set_page_config(page_title="Password Strength & Hash Simulator", page_icon="🔐")
 
-st.title("🔐 Password Strength & Hash Modulo Simulator")
-st.write("Aplikasi web berbasis Python untuk menganalisis keamanan kata sandi dan simulasi algoritma hash.")
+st.title("🔐 Password Strength & Hash Simulator")
+st.write("Uji kekuatan kata sandi dan simulasikan proses kriptografi satu arah.")
 
-st.divider()
+kata_sandi = st.text_input("Masukkan Kata Sandi:", type="password")
 
-password = st.text_input("Masukkan Password yang ingin diuji:", type="password")
+if kata_sandi:
+    analisis = cek_kekuatan_password(kata_sandi)
+    skor = analisis["skor"]
+    tingkat = analisis["tingkat"]
 
-if password:
-    if len(password) < 6:
-        st.error("❌ Error: Password terlalu pendek! Minimal 6 karakter.")
+    st.subheader("📊 Hasil Analisis Keamanan")
+
+    if tingkat == "LEMAH":
+        st.error(f"Tingkat Kekuatan: **{tingkat}** 🔴 (Skor: {skor}/5)")
+    elif tingkat == "SEDANG":
+        st.warning(f"Tingkat Kekuatan: **{tingkat}** 🟡 (Skor: {skor}/5)")
     else:
-        analisis = analisa_kekuatan(password)
-        hash_mod = hitung_hash_modulo(password)
-        hash_sha = hitung_hash_sha256(password)
+        st.success(f"Tingkat Kekuatan: **{tingkat}** 🟢 (Skor: {skor}/5)")
 
-        st.subheader("📊 Hasil Analisis Keamanan")
-        
-        skor = analisis['skor']
-        if skor <= 2:
-            st.error(f"Tingkat Kekuatan: **{analisis['tingkat']}** (Skor: {skor}/5)")
-            st.progress(0.25)
-        elif skor in [3, 4]:
-            st.warning(f"Tingkat Kekuatan: **{analisis['tingkat']}** (Skor: {skor}/5)")
-            st.progress(0.65)
-        else:
-            st.success(f"Tingkat Kekuatan: **{analisis['tingkat']}** (Skor: {skor}/5)")
-            st.progress(1.0)
+    st.progress(skor / 5)
 
-        st.info(f"💡 **Rekomendasi:** {analisis['saran']}")
+    if analisis["saran"]:
+        st.info("💡 **Rekomendasi:** " + " ".join(analisis["saran"]))
 
-        col1, col2 = st.columns(2)
-        with col1:
-            st.write(f"- Huruf Besar: {'✅' if analisis['detail']['huruf_besar'] else '❌'}")
-            st.write(f"- Huruf Kecil: {'✅' if analisis['detail']['huruf_kecil'] else '❌'}")
-        with col2:
-            st.write(f"- Angka: {'✅' if analisis['detail']['angka'] else '❌'}")
-            st.write(f"- Simbol Unik: {'✅' if analisis['detail']['simbol'] else '❌'}")
+    col1, col2 = st.columns(2)
+    with col1:
+        st.write(f"• Huruf Besar: {'✅' if analisis['ada_besar'] else '❌'}")
+        st.write(f"• Huruf Kecil: {'✅' if analisis['ada_kecil'] else '❌'}")
+    with col2:
+        st.write(f"• Angka: {'✅' if analisis['ada_angka'] else '❌'}")
+        st.write(f"• Simbol Unik: {'✅' if analisis['ada_simbol'] else '❌'}")
+    st.write(f"• Panjang ≥ 12 Karakter ({len(kata_sandi)} digit): {'✅' if analisis['ada_panjang'] else '❌'}")
+
+    st.divider()
+    st.subheader("🔢 Simulasi Hash (Metode Modulo vs SHA-256)")
+
+    if skor < 5:
+        st.warning(
+            "🔒 **Proses Hashing Dikunci!** Tingkatkan kata sandi hingga mencapai "
+            "**Skor 5/5 (KUAT)** untuk menjalankan simulasi hash dan verifikasi login."
+        )
+    else:
+        hasil_modulo = hitung_hash_modulo(kata_sandi)
+        hasil_sha256 = hitung_hash_sha256(kata_sandi)
+
+        st.caption("Custom Hash Modulo (% 10007)")
+        st.header(str(hasil_modulo))
+        st.caption("Hasil penjumlahan nilai ASCII karakter yang di-modulo 10007.")
+
+        st.subheader("SHA-256 Hash")
+        st.code(hasil_sha256, language="text")
+        st.caption("Hash standar kriptografi 64 karakter heksadesimal yang disimpan di database.")
 
         st.divider()
+        st.subheader("🔑 Simulasi Verifikasi Login")
+        st.caption("Masukkan ulang kata sandi untuk menguji pencocokan nilai SHA-256 dengan database:")
 
-        st.subheader("🔢 Simulasi Hash (Metode Modulo vs SHA-256)")
-        
-        c1, c2 = st.columns(2)
-        with c1:
-            st.metric(label="Custom Hash Modulo (% 10007)", value=hash_mod)
-            st.caption("Hasil penjumlahan nilai ASCII karakter yang di-modulo 10007.")
-        
-        with c2:
-            st.subheader("SHA-256 Hash")
-            st.code(hash_sha, language="text")
-            st.caption("Hash standar kriptografi 64 karakter heksadesimal.")
+        sandi_login = st.text_input("Tes Login (Masukkan Ulang Sandi):", type="password", key="tes_login")
+        if sandi_login:
+            if verifikasi_login(sandi_login, hasil_sha256):
+                st.success("✅ **Login Berhasil!** Hash input cocok dengan SHA-256 tersimpan.")
+            else:
+                st.error("❌ **Login Gagal!** Hash input tidak cocok dengan SHA-256 tersimpan.")

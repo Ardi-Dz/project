@@ -1,36 +1,54 @@
-from modul_hash import hitung_hash_modulo, hitung_hash_sha256
-from modul_checker import analisa_kekuatan
+from modul_checker import cek_kekuatan_password
+from modul_hash import hitung_hash_modulo, hitung_hash_sha256, verifikasi_login
 
-def tampilkan_hasil(password: str):
-    if len(password) < 6:
-        print("\n❌ Error: Password terlalu pendek! Minimal 6 karakter.\n")
-        return
 
-    hasil_analisa = analisa_kekuatan(password)
-    
-    hash_mod = hitung_hash_modulo(password)
-    hash_sha256 = hitung_hash_sha256(password)
+def jalankan_program():
+    print("=" * 55)
+    print("   PASSWORD STRENGTH CHECKER & HASH SIMULATOR")
+    print("=" * 55)
 
-    print("\n--------------------------------------------------")
-    print("           HASIL ANALISIS PASSWORD               ")
-    print("--------------------------------------------------")
-    print(f"Password Input  : {password}")
-    print(f"Panjang Karakter: {hasil_analisa['panjang']} digit")
-    print(f"Tingkat Kekuatan: {hasil_analisa['tingkat']} (Skor: {hasil_analisa['skor']}/5)")
-    print(f"Rekomendasi     : {hasil_analisa['saran']}")
-    print("--------------------------------------------------")
-    print("📊 ALGORITMA HASHING:")
-    print(f" 1. Hash Modulo (% 10007) : {hash_mod}")
-    print(f" 2. SHA-256 Hash          : {hash_sha256}")
-    print("--------------------------------------------------\n")
+    while True:
+        kata_sandi = input("\nMasukkan kata sandi (atau ketik 'keluar'): ")
+
+        if kata_sandi.lower() == "keluar":
+            print("Program selesai. Terima kasih!")
+            break
+
+        if len(kata_sandi) < 6:
+            print("[!] Kata sandi terlalu pendek! Minimal 6 karakter untuk dianalisis.")
+            continue
+
+        analisis = cek_kekuatan_password(kata_sandi)
+        skor = analisis["skor"]
+        tingkat = analisis["tingkat"]
+
+        print("\n--- HASIL ANALISIS KEKUATAN ---")
+        print(f"Skor Keamanan : {skor}/5")
+        print(f"Tingkat       : {tingkat}")
+
+        if analisis["saran"]:
+            print("Rekomendasi:")
+            for item in analisis["saran"]:
+                print(f"  - {item}")
+
+        print("\n--- SIMULASI PROSES HASHING ---")
+        if skor < 5:
+            print("[TERKUNCI] Proses Hash Modulo dan SHA-256 tidak dijalankan.")
+            print("Alasan: Kata sandi harus mencapai Skor 5/5 (KUAT) terlebih dahulu.")
+        else:
+            hasil_modulo = hitung_hash_modulo(kata_sandi)
+            hasil_sha256 = hitung_hash_sha256(kata_sandi)
+
+            print(f"Custom Hash Modulo (% 10007) : {hasil_modulo}")
+            print(f"SHA-256 (64 Karakter Hex)    : {hasil_sha256}")
+
+            print("\n--- SIMULASI VERIFIKASI LOGIN ---")
+            sandi_login = input("Masukkan ulang kata sandi untuk tes login: ")
+            if verifikasi_login(sandi_login, hasil_sha256):
+                print("[BERHASIL] Hash SHA-256 cocok dengan data tersimpan!")
+            else:
+                print("[GAGAL] Hash SHA-256 tidak cocok!")
+
 
 if __name__ == "__main__":
-    while True:
-        print("=== CHECKER PASSWORD & SIMULATOR HASH METODE MODULO ===")
-        user_input = input("Masukkan password (atau ketik 'keluar'): ")
-        
-        if user_input.lower() == 'keluar':
-            print("\nProgram selesai. Terima kasih!")
-            break
-            
-        tampilkan_hasil(user_input)
+    jalankan_program()
