@@ -1,3 +1,5 @@
+from getpass import getpass  # BARU: sandi tidak tampil saat diketik
+
 from modul_checker import cek_kekuatan_password
 from modul_hash import hitung_hash_modulo, hitung_hash_sha256, verifikasi_login
 
@@ -8,7 +10,7 @@ def jalankan_program():
     print("=" * 55)
 
     while True:
-        kata_sandi = input("\nMasukkan kata sandi (atau ketik 'keluar'): ")
+        kata_sandi = getpass("\nMasukkan kata sandi (atau ketik 'keluar'): ")
 
         if kata_sandi.lower() == "keluar":
             print("Program selesai. Terima kasih!")
@@ -43,7 +45,7 @@ def jalankan_program():
             print(f"SHA-256 (64 Karakter Hex)    : {hasil_sha256}")
 
             print("\n--- SIMULASI VERIFIKASI LOGIN ---")
-            sandi_login = input("Masukkan ulang kata sandi untuk tes login: ")
+            sandi_login = getpass("Masukkan ulang kata sandi untuk tes login: ")
             if verifikasi_login(sandi_login, hasil_sha256):
                 print("[BERHASIL] Hash SHA-256 cocok dengan data tersimpan!")
             else:

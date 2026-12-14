@@ -29,6 +29,13 @@ def cek_kekuatan_password(kata_sandi):
     if ada_simbol:
         skor += 1
 
+    # BARU: kata yang mudah ditebak membuat skor maksimal 2
+    ada_pola_umum = False
+    for pola in ["password", "123456", "qwerty", "admin"]:
+        if pola in kata_sandi.lower():
+            ada_pola_umum = True
+            skor = min(skor, 2)
+
     if skor <= 2:
         tingkat = "LEMAH"
     elif skor <= 4:
@@ -37,6 +44,8 @@ def cek_kekuatan_password(kata_sandi):
         tingkat = "KUAT"
 
     saran = []
+    if ada_pola_umum:
+        saran.append("Hindari kata yang mudah ditebak.")
     if not ada_panjang:
         saran.append("Perpanjang kata sandi minimal 12 karakter.")
     if not ada_besar:

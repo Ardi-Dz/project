@@ -10,6 +10,10 @@ st.write("Uji kekuatan kata sandi dan simulasikan proses kriptografi satu arah."
 kata_sandi = st.text_input("Masukkan Kata Sandi:", type="password")
 
 if kata_sandi:
+    if len(kata_sandi) < 6:
+        st.warning("Minimal 6 karakter untuk dianalisis.")
+        st.stop()
+
     analisis = cek_kekuatan_password(kata_sandi)
     skor = analisis["skor"]
     tingkat = analisis["tingkat"]
@@ -35,7 +39,7 @@ if kata_sandi:
     with col2:
         st.write(f"• Angka: {'✅' if analisis['ada_angka'] else '❌'}")
         st.write(f"• Simbol Unik: {'✅' if analisis['ada_simbol'] else '❌'}")
-    st.write(f"• Panjang ≥ 12 Karakter ({len(kata_sandi)} digit): {'✅' if analisis['ada_panjang'] else '❌'}")
+    st.write(f"• Panjang ≥ 12 Karakter ({len(kata_sandi)} karakter): {'✅' if analisis['ada_panjang'] else '❌'}")
 
     st.divider()
     st.subheader("🔢 Simulasi Hash (Metode Modulo vs SHA-256)")
@@ -55,11 +59,11 @@ if kata_sandi:
 
         st.subheader("SHA-256 Hash")
         st.code(hasil_sha256, language="text")
-        st.caption("Hash standar kriptografi 64 karakter heksadesimal yang disimpan di database.")
+        st.caption("Hash standar kriptografi 64 karakter heksadesimal yang pada aplikasi nyata disimpan di database.")
 
         st.divider()
         st.subheader("🔑 Simulasi Verifikasi Login")
-        st.caption("Masukkan ulang kata sandi untuk menguji pencocokan nilai SHA-256 dengan database:")
+        st.caption("Masukkan ulang kata sandi untuk menguji pencocokan nilai SHA-256:")
 
         sandi_login = st.text_input("Tes Login (Masukkan Ulang Sandi):", type="password", key="tes_login")
         if sandi_login:
